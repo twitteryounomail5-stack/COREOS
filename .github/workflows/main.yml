@@ -47,18 +47,30 @@ jobs:
           file .coreos/bin/coreos_launcher App/FAMICORE/famicore App/DOTCORE/dotcore App/COLORCORE/colorcore App/SPRUCE_SCOPE_MOUSE/spruce_scope_mouse
       - name: Package TrimUI Brick SD-Card-Ready CFW ZIP
         run: |
-          mkdir -p dist_sd/.tmp_update dist_sd/.coreos/bin dist_sd/.coreos/icons dist_sd/App dist_sd/Emu dist_sd/Roms/FC dist_sd/Roms/GB dist_sd/Roms/GBC dist_sd/Roms/SFC dist_sd/Saves
+          mkdir -p dist_sd/trimui/app dist_sd/.tmp_update dist_sd/.coreos/bin dist_sd/.coreos/icons dist_sd/Apps dist_sd/Emus dist_sd/App dist_sd/Emu dist_sd/Roms/FC dist_sd/Roms/GB dist_sd/Roms/GBC dist_sd/Roms/SFC dist_sd/Imgs/FC dist_sd/Imgs/GB dist_sd/Imgs/GBC dist_sd/Imgs/SFC dist_sd/Saves
+          cp -r trimui/* dist_sd/trimui/
           cp -r .tmp_update/* dist_sd/.tmp_update/
           cp -r .coreos/* dist_sd/.coreos/
+          cp -r Apps/* dist_sd/Apps/
+          cp -r Emus/* dist_sd/Emus/
           cp -r App/* dist_sd/App/
           cp -r Emu/* dist_sd/Emu/
+          for appdir in FAMICORE DOTCORE COLORCORE SPRUCE_SCOPE_MOUSE; do
+            mkdir -p "dist_sd/App/$appdir"
+            [ -f .coreos/jpfont.ttf ] && cp -f .coreos/jpfont.ttf "dist_sd/App/$appdir/jpfont.ttf"
+            [ -f .coreos/dotfont.ttf ] && cp -f .coreos/dotfont.ttf "dist_sd/App/$appdir/dotfont.ttf"
+          done
+          cp -f em_ui.sh dist_sd/em_ui.sh
           cp enable_autoboot.sh disable_autoboot.sh README_COREOS_BRICK.txt dist_sd/
           touch dist_sd/Roms/FC/.keep dist_sd/Roms/GB/.keep dist_sd/Roms/GBC/.keep dist_sd/Roms/SFC/.keep dist_sd/Saves/.keep
+          chmod +x dist_sd/em_ui.sh dist_sd/trimui/app/MainUI dist_sd/trimui/app/main.sh dist_sd/trimui/app/runtrimui.sh
           chmod +x dist_sd/.tmp_update/updater dist_sd/.coreos/bin/coreos_launcher dist_sd/.coreos/bin/coreos_session.sh dist_sd/.coreos/bin/brick_hw.sh
+          chmod +x dist_sd/Apps/COREOS/launch.sh dist_sd/Emus/*/launch.sh
           chmod +x dist_sd/App/COREOS/launch.sh dist_sd/App/FAMICORE/famicore dist_sd/App/FAMICORE/launch.sh dist_sd/App/DOTCORE/dotcore dist_sd/App/DOTCORE/launch.sh dist_sd/App/COLORCORE/colorcore dist_sd/App/COLORCORE/launch.sh dist_sd/App/SPRUCE_SCOPE_MOUSE/spruce_scope_mouse dist_sd/App/SPRUCE_SCOPE_MOUSE/launch.sh
           chmod +x dist_sd/Emu/*/launch.sh dist_sd/enable_autoboot.sh dist_sd/disable_autoboot.sh
-          cd dist_sd && zip -r ../COREOS-TrimUI-Brick-SDCARD-READY.zip .tmp_update .coreos App Emu Roms Saves enable_autoboot.sh disable_autoboot.sh README_COREOS_BRICK.txt
+          cd dist_sd && zip -r ../COREOS-TrimUI-Brick-SDCARD-READY.zip em_ui.sh trimui .tmp_update .coreos Apps Emus App Emu Roms Imgs Saves enable_autoboot.sh disable_autoboot.sh README_COREOS_BRICK.txt
       - uses: actions/upload-artifact@v4
         with:
           name: COREOS-TrimUI-Brick-SDCARD-READY
           path: COREOS-TrimUI-Brick-SDCARD-READY.zip
+.zip
